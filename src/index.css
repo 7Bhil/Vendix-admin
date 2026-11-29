@@ -1,3 +1,51 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  :root {
+    --surface-canvas: 248 250 252;
+    --surface-card: 255 255 255;
+    --surface-subtle: 241 245 249;
+    --border-default: 226 232 240;
+    --border-strong: 203 213 225;
+    --ink-primary: 15 23 42;
+    --ink-secondary: 71 85 105;
+    --ink-muted: 100 116 139;
+    --brand-primary: 13 148 136;
+    --brand-hover: 15 118 110;
+    --brand-soft: 240 253 250;
+    --sidebar-bg: 15 23 42;
+    --sidebar-surface: 30 41 59;
+    --sidebar-border: 51 65 85;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: rgb(var(--surface-canvas));
+    color: rgb(var(--ink-primary));
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+@layer components {
+  .admin-card {
+    @apply rounded-xl border border-line bg-surface-card shadow-card transition-shadow duration-200;
+  }
+
+  .admin-input {
+    @apply w-full rounded-lg border border-line-strong bg-surface-card px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/15;
+  }
+
+  .admin-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-hover active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .admin-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface-card px-4 py-2.5 text-sm font-medium text-ink transition hover:bg-surface-subtle active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+}

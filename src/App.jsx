@@ -1,65 +1,94 @@
-
-import { useEffect, useState } from 'react'
-import { BrowserRouter } from 'react-router-dom'
+import { useCallback, useEffect, useState } from 'react'
+import { BrowserRouter, useLocation } from 'react-router-dom'
 
 import AppRoutes from './routes/AppRoutes'
 import { adminService } from './api/adminService'
 
-export default function App() {
+function AppContent() {
+  const location = useLocation()
+  const isAuth = adminService.isAuthenticated()
+
   const [shops, setShops] = useState([])
   const [reports, setReports] = useState([])
-  const [dashboardStats, setDashboardStats] = useState(null)
-  const [loading, setLoading] = useState(true)
+  const [dashboardStats, setDashboardStats] = useState({})
+  const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [loaded, setLoaded] = useState(false)
 
-  useEffect(() => {
-    const loadAdminData = async () => {
-      try {
-        setLoading(true)
+  const loadAdminData = useCallback(async () => {
+    try {
+      setLoading(true)
+      setError('')
+
+      const [merchantsData, reportsData, statsData] = await Promise.all([
+        adminService.getMerchants(),
+        adminService.getReports(),
+        adminService.getDashboardStats(),
+      ])
+
+      setShops(merchantsData)
+      setReports(reportsData)
+      setDashboardStats(statsData)
+      setLoaded(true)
+    } catch (err) {
+      if (err?.response?.status === 401 || err?.response?.status === 403) {
+        setLoaded(false)
         setError('')
-
-        const [merchantsData, reportsData, statsData] = await Promise.all([
-          adminService.getMerchants(),
-          adminService.getReports(),
-          adminService.getDashboardStats(),
-        ])
-
-        setShops(merchantsData)
-        setReports(reportsData)
-        setDashboardStats(statsData)
-      } catch (err) {
-        setError(
-          err.message || 'Impossible de charger les données administrateur.'
-        )
-      } finally {
-        setLoading(false)
+        return
       }
+      setError(
+        err.message || 'Impossible de charger les données administrateur.'
+      )
+    } finally {
+      setLoading(false)
     }
-
-    loadAdminData()
   }, [])
 
+  useEffect(() => {
+    if (!isAuth || loaded) return
+    void loadAdminData()
+  }, [isAuth, loaded, location.pathname, loadAdminData])
+
+  if (isAuth && loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-surface-canvas">
+        <p className="text-sm font-medium text-ink-secondary">
+          Chargement des données administrateur...
+        </p>
+      </div>
+    )
+  }
+
+  if (isAuth && error) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-surface-canvas px-4 text-center">
+        <p className="text-sm font-medium text-red-600">{error}</p>
+        <button
+          type="button"
+          onClick={() => void loadAdminData()}
+          className="admin-btn-primary"
+        >
+          Réessayer
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <AppRoutes
+      shops={shops}
+      setShops={setShops}
+      reports={reports}
+      setReports={setReports}
+      dashboardStats={dashboardStats}
+    />
+  )
+}
+
+export default function App() {
   return (
     <BrowserRouter>
-      {loading ? (
-        <div className="flex min-h-screen items-center justify-center">
-          <p className="text-gray-600">
-            Chargement des données administrateur...
-          </p>
-        </div>
-      ) : error ? (
-        <div className="flex min-h-screen items-center justify-center">
-          <p className="text-red-600">{error}</p>
-        </div>
-      ) : (
-        <AppRoutes
-          shops={shops}
-          setShops={setShops}
-          reports={reports}
-          setReports={setReports}
-          dashboardStats={dashboardStats}
-        />
-      )}
+      <AppContent />
     </BrowserRouter>
   )
 }

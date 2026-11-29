@@ -129,4 +129,51 @@ describe('adminService', () => {
     expect(auditLogs[0].action).toBe('SUSPEND_MERCHANT');
     expect(auditLogs[0].reason).toBe('Non-respect des règles');
   });
+
+  it('accepte le jeton imbriqué dans data.tokens.access_token (format NestJS)', async () => {
+    const { adminService: svc } = await import('./adminService');
+    localStorage.clear();
+    vi.spyOn(svc.api, 'post').mockResolvedValueOnce({
+      data: {
+        user: { id: 'u-admin', phone: '+2290100000000', role: 'ADMIN' },
+        tokens: { access_token: 'nested-jwt-token' },
+      },
+    });
+
+    await svc.login(
+      { phone: '+2290100000000', password: 'AdminVendix2026!' },
+      { useMock: false },
+    );
+
+    expect(svc.getToken()).toBe('nested-jwt-token');
+  });
+
+  it('normalise les payloads backend (merchants, reports, dashboard)', async () => {
+    const { normalizeMerchant, normalizeReport, normalizeDashboard } =
+      await import('./adminService');
+
+    const merchant = normalizeMerchant({
+      id: 'm-1',
+      storeName: 'Épicerie du Port',
+      fullName: 'Mme Dossou',
+      phone: '+2290197001122',
+      status: 'ACTIF',
+    });
+    expect(merchant.name).toBe('Épicerie du Port');
+    expect(merchant.merchant).toBe('Mme Dossou');
+    expect(merchant.status).toBe('active');
+
+    const report = normalizeReport({
+      id: 'r-1',
+      target_slug: 'epicerie-du-port',
+      reporter_phone: '+2290190001122',
+      status: 'EN_ATTENTE',
+    });
+    expect(report.shopName).toBe('epicerie-du-port');
+    expect(report.reporter).toBe('+2290190001122');
+    expect(report.status).toBe('pending');
+
+    const dashboard = normalizeDashboard({ totalVolumeFCFA: 18450000 });
+    expect(dashboard.transactionVolumeXof).toBe(18450000);
+  });
 });

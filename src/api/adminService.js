@@ -126,6 +126,63 @@ adminApi.interceptors.response.use(
   },
 );
 
+export function normalizeMerchant(item = {}) {
+  const rawStatus = String(item.status || 'active').toLowerCase();
+  const status =
+    rawStatus === 'actif' || rawStatus === 'active'
+      ? 'active'
+      : rawStatus === 'suspendu' || rawStatus === 'suspended'
+        ? 'suspended'
+        : rawStatus;
+
+  return {
+    ...item,
+    id: item.id,
+    name: item.name || item.storeName || item.slug || 'Boutique sans nom',
+    merchant: item.merchant || item.fullName || 'Marchand',
+    phone: item.phone || '',
+    city: item.city || 'Cotonou',
+    category: item.category || 'Commerce',
+    status,
+    createdAt: item.createdAt || item.created_at || new Date().toISOString(),
+  };
+}
+
+export function normalizeReport(item = {}) {
+  const rawStatus = String(item.status || 'pending').toLowerCase();
+  const statusMap = {
+    en_attente: 'pending',
+    pending: 'pending',
+    rejete: 'dismissed',
+    dismissed: 'dismissed',
+    resolu: 'warning',
+    en_cours: 'warning',
+    warning: 'warning',
+    suspended: 'suspended',
+  };
+
+  return {
+    ...item,
+    id: item.id,
+    shopId: item.shopId ?? item.commerce_id ?? item.target_slug ?? '',
+    shopName: item.shopName || item.target_slug || 'Boutique',
+    reporter: item.reporter || item.reporter_phone || 'Anonyme',
+    reason: item.reason || 'Signalement',
+    description: item.description || item.details || '',
+    submittedAt: item.submittedAt || item.created_at || new Date().toISOString(),
+    status: statusMap[rawStatus] || 'pending',
+    evidence: Array.isArray(item.evidence) ? item.evidence : [],
+  };
+}
+
+export function normalizeDashboard(data = {}) {
+  return {
+    ...data,
+    transactionVolumeXof:
+      data?.transactionVolumeXof ?? data?.totalVolumeFCFA ?? 0,
+  };
+}
+
 export const adminService = {
   async login(credentials, options = {}) {
     const useMock = options.useMock ?? USE_MOCK;
@@ -170,7 +227,11 @@ export const adminService = {
       throw new Error('Accès refusé : droits Super-Admin requis.');
     }
 
-    const token = data?.access_token ?? data?.accessToken;
+    const token =
+      data?.access_token ??
+      data?.accessToken ??
+      data?.tokens?.access_token ??
+      data?.tokens?.accessToken;
     if (!token) {
       throw new Error('Jeton d’authentification manquant dans la réponse.');
     }
@@ -202,7 +263,7 @@ export const adminService = {
     }
 
     const { data } = await adminApi.get('/admin/dashboard');
-    return data;
+    return normalizeDashboard(data);
   },
 
   async getMerchants() {
@@ -211,7 +272,7 @@ export const adminService = {
     }
 
     const { data } = await adminApi.get('/admin/merchants');
-    return data;
+    return Array.isArray(data) ? data.map(normalizeMerchant) : [];
   },
 
   async suspendMerchant(shopId, reason) {
@@ -246,7 +307,7 @@ export const adminService = {
     }
 
     const { data } = await adminApi.get('/admin/reports');
-    return data;
+    return Array.isArray(data) ? data.map(normalizeReport) : [];
   },
 
   async updateReportStatus(reportId, status, resolution = '') {
