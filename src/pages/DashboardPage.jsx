@@ -1,4 +1,3 @@
-
 import {
   Store,
   CircleDollarSign,
@@ -10,12 +9,9 @@ import {
   XCircle,
 } from 'lucide-react'
 
-
-// Formater les montants en FCFA
 const formatCurrency = (amount) =>
   new Intl.NumberFormat('fr-FR').format(amount) + ' FCFA'
 
-// Formater les dates en français
 const formatDate = (date) => {
   if (!date) return '-'
   const parsed = new Date(date)
@@ -29,28 +25,25 @@ const formatDate = (date) => {
   }).format(parsed)
 }
 
-// Correspondance entre les statuts et leur présentation
 const reportStatus = {
   pending: {
     label: 'En attente',
     icon: Clock3,
-    style: 'bg-amber-50 text-amber-700',
+    style: 'border-amber-200 bg-amber-50 text-amber-700',
   },
   dismissed: {
     label: 'Classé',
     icon: CheckCircle2,
-    style: 'bg-slate-100 text-slate-600',
+    style: 'border-line bg-surface-subtle text-ink-secondary',
   },
   warning: {
     label: 'Avertissement',
     icon: AlertTriangle,
-    style: 'bg-blue-50 text-blue-700',
+    style: 'border-blue-200 bg-blue-50 text-blue-700',
   },
 }
 
 function DashboardPage({ shops = [], reports = [], dashboardStats = {} }) {
-
-  // Calculer les statistiques à partir des données
   const totalShops = shops.length
 
   const activeShops = shops.filter(
@@ -65,12 +58,13 @@ function DashboardPage({ shops = [], reports = [], dashboardStats = {} }) {
     (report) => report.status === 'pending',
   ).length
 
-  // Récupérer les quatre signalements les plus récents
+  const activePct = totalShops ? Math.round((activeShops / totalShops) * 100) : 0
+  const suspendedPct = totalShops
+    ? Math.round((suspendedShops / totalShops) * 100)
+    : 0
+
   const recentReports = [...reports]
-    .sort(
-      (a, b) =>
-        new Date(b.submittedAt) - new Date(a.submittedAt),
-    )
+    .sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt))
     .slice(0, 4)
 
   const stats = [
@@ -79,7 +73,7 @@ function DashboardPage({ shops = [], reports = [], dashboardStats = {} }) {
       value: totalShops,
       description: 'Nombre total de boutiques',
       icon: Store,
-      iconStyle: 'bg-blue-50 text-blue-700',
+      iconStyle: 'bg-brand-soft text-brand',
     },
     {
       label: 'Boutiques actives',
@@ -90,10 +84,14 @@ function DashboardPage({ shops = [], reports = [], dashboardStats = {} }) {
     },
     {
       label: 'Volume des transactions',
-      value: formatCurrency(dashboardStats.transactionVolumeXof ?? 0),
+      value: formatCurrency(
+        dashboardStats?.transactionVolumeXof ??
+          dashboardStats?.totalVolumeFCFA ??
+          0,
+      ),
       description: 'Volume global enregistré',
       icon: CircleDollarSign,
-      iconStyle: 'bg-violet-50 text-violet-700',
+      iconStyle: 'bg-sky-50 text-sky-700',
     },
     {
       label: 'Signalements en attente',
@@ -107,14 +105,14 @@ function DashboardPage({ shops = [], reports = [], dashboardStats = {} }) {
   return (
     <div className="space-y-8">
       {/* En-tête */}
-      <div>
-        <p className="text-sm font-medium text-teal-700">
+      <div className="flex flex-col gap-1">
+        <p className="text-xs font-semibold uppercase tracking-wider text-brand">
           Vue générale
         </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+        <h1 className="text-2xl font-bold tracking-tight text-ink">
           Tableau de bord
         </h1>
-        <p className="mt-2 text-sm text-slate-500">
+        <p className="text-sm text-ink-secondary">
           Suivez les indicateurs essentiels de la plateforme Vendix.
         </p>
       </div>
@@ -122,7 +120,7 @@ function DashboardPage({ shops = [], reports = [], dashboardStats = {} }) {
       {/* Cartes statistiques */}
       <section
         aria-label="Indicateurs de la plateforme"
-        className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
         {stats.map((stat) => {
           const Icon = stat.icon
@@ -130,25 +128,25 @@ function DashboardPage({ shops = [], reports = [], dashboardStats = {} }) {
           return (
             <article
               key={stat.label}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+              className="admin-card p-5 hover:shadow-card-hover"
             >
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-slate-500">
+              <div className="flex items-start justify-between gap-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
                   {stat.label}
                 </p>
 
                 <div
-                  className={`flex h-11 w-11 items-center justify-center rounded-xl ${stat.iconStyle}`}
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${stat.iconStyle}`}
                 >
-                  <Icon size={21} />
+                  <Icon size={18} strokeWidth={2} />
                 </div>
               </div>
 
-              <p className="mt-5 text-2xl font-bold text-slate-900">
+              <p className="mt-4 text-2xl font-bold tracking-tight text-ink tabular-nums">
                 {stat.value}
               </p>
 
-              <p className="mt-2 text-xs text-slate-500">
+              <p className="mt-1.5 text-xs text-ink-muted">
                 {stat.description}
               </p>
             </article>
@@ -158,99 +156,115 @@ function DashboardPage({ shops = [], reports = [], dashboardStats = {} }) {
 
       {/* Répartition des boutiques et signalements */}
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <article className="rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-1">
-          <h2 className="font-semibold text-slate-900">
+        <article className="admin-card p-6 lg:col-span-1">
+          <h2 className="text-base font-semibold text-ink">
             État des boutiques
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-xs text-ink-muted">
             Répartition selon leur statut
           </p>
 
           <div className="mt-6 space-y-5">
             <div>
-              <div className="mb-2 flex justify-between text-sm">
-                <span className="text-slate-600">Actives</span>
-                <span className="font-semibold text-slate-900">
-                  {activeShops}
+              <div className="mb-2 flex items-baseline justify-between text-sm">
+                <span className="font-medium text-ink-secondary">Actives</span>
+                <span className="font-semibold text-ink tabular-nums">
+                  {activeShops}{' '}
+                  <span className="text-xs font-normal text-ink-muted">
+                    ({activePct}%)
+                  </span>
                 </span>
               </div>
-              <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+              <div className="h-2 overflow-hidden rounded-full bg-surface-subtle">
                 <div
-                  className="h-full rounded-full bg-emerald-500"
-                  style={{
-                    width: `${totalShops ? (activeShops / totalShops) * 100 : 0}%`,
-                  }}
+                  className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                  style={{ width: `${activePct}%` }}
                 />
               </div>
             </div>
 
             <div>
-              <div className="mb-2 flex justify-between text-sm">
-                <span className="text-slate-600">Suspendues</span>
-                <span className="font-semibold text-slate-900">
-                  {suspendedShops}
+              <div className="mb-2 flex items-baseline justify-between text-sm">
+                <span className="font-medium text-ink-secondary">
+                  Suspendues
+                </span>
+                <span className="font-semibold text-ink tabular-nums">
+                  {suspendedShops}{' '}
+                  <span className="text-xs font-normal text-ink-muted">
+                    ({suspendedPct}%)
+                  </span>
                 </span>
               </div>
-              <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+              <div className="h-2 overflow-hidden rounded-full bg-surface-subtle">
                 <div
-                  className="h-full rounded-full bg-rose-500"
-                  style={{
-                    width: `${totalShops ? (suspendedShops / totalShops) * 100 : 0}%`,
-                  }}
+                  className="h-full rounded-full bg-rose-500 transition-all duration-300"
+                  style={{ width: `${suspendedPct}%` }}
                 />
               </div>
             </div>
           </div>
         </article>
 
-        <article className="rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-2">
+        <article className="admin-card p-6 lg:col-span-2">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h2 className="font-semibold text-slate-900">
+              <h2 className="text-base font-semibold text-ink">
                 Signalements récents
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-xs text-ink-muted">
                 Dernières réclamations reçues
               </p>
             </div>
 
-            <div className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
+            <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 tabular-nums">
               {pendingReports} en attente
+            </span>
+          </div>
+
+          {recentReports.length === 0 ? (
+            <div className="mt-6 flex flex-col items-center justify-center rounded-lg border border-dashed border-line py-10 text-center">
+              <CheckCircle2 size={24} className="text-emerald-600" />
+              <p className="mt-2 text-sm font-medium text-ink">
+                Aucun signalement récent
+              </p>
+              <p className="mt-0.5 text-xs text-ink-muted">
+                Toutes les boutiques respectent actuellement les règles.
+              </p>
             </div>
-          </div>
+          ) : (
+            <div className="mt-5 divide-y divide-line">
+              {recentReports.map((report) => {
+                const status = reportStatus[report.status]
+                const StatusIcon = status?.icon || XCircle
 
-          <div className="mt-5 divide-y divide-slate-100">
-            {recentReports.map((report) => {
-              const status = reportStatus[report.status]
-              const StatusIcon = status?.icon || XCircle
-
-              return (
-                <div
-                  key={report.id}
-                  className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-slate-800">
-                      {report.reason}
-                    </p>
-                    <p className="mt-1 text-xs text-slate-500">
-                      {report.shopName} · {report.reporter}
-                    </p>
-                    <p className="mt-1 text-xs text-slate-400">
-                      {formatDate(report.submittedAt)}
-                    </p>
-                  </div>
-
-                  <span
-                    className={`inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ${status?.style || 'bg-slate-100 text-slate-600'}`}
+                return (
+                  <div
+                    key={report.id}
+                    className="flex flex-col gap-3 py-3.5 sm:flex-row sm:items-center sm:justify-between"
                   >
-                    <StatusIcon size={14} />
-                    {status?.label || 'Inconnu'}
-                  </span>
-                </div>
-              )
-            })}
-          </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-ink">
+                        {report.reason}
+                      </p>
+                      <p className="mt-0.5 text-xs text-ink-secondary">
+                        {report.shopName} · {report.reporter}
+                      </p>
+                      <p className="mt-0.5 text-xs text-ink-muted tabular-nums">
+                        {formatDate(report.submittedAt)}
+                      </p>
+                    </div>
+
+                    <span
+                      className={`inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${status?.style || 'border-line bg-surface-subtle text-ink-secondary'}`}
+                    >
+                      <StatusIcon size={13} />
+                      {status?.label || 'Inconnu'}
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+          )}
         </article>
       </section>
     </div>
