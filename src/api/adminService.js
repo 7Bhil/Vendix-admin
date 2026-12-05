@@ -143,6 +143,8 @@ export function normalizeMerchant(item = {}) {
     phone: item.phone || '',
     city: item.city || 'Cotonou',
     category: item.category || 'Commerce',
+    viewsCount: Number(item.viewsCount ?? item.views_count ?? 0),
+    productViewsCount: Number(item.productViewsCount ?? item.product_views_count ?? 0),
     status,
     createdAt: item.createdAt || item.created_at || new Date().toISOString(),
   };
@@ -180,6 +182,10 @@ export function normalizeDashboard(data = {}) {
     ...data,
     transactionVolumeXof:
       data?.transactionVolumeXof ?? data?.totalVolumeFCFA ?? 0,
+    totalShopViews: Number(data?.totalShopViews ?? data?.total_shop_views ?? 0),
+    totalProductViews: Number(
+      data?.totalProductViews ?? data?.total_product_views ?? 0,
+    ),
   };
 }
 
