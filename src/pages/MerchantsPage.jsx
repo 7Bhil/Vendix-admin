@@ -243,6 +243,7 @@ export default function MerchantsPage({ shops, setShops }) {
                       <th className="px-5 py-4">Commerçant</th>
                       <th className="px-5 py-4">Téléphone</th>
                       <th className="px-5 py-4">Ville</th>
+                      <th className="px-5 py-4">Consultations</th>
                       <th className="px-5 py-4">Statut</th>
                       <th className="px-5 py-4">Action</th>
                     </tr>
@@ -276,6 +277,15 @@ export default function MerchantsPage({ shops, setShops }) {
 
                           <td className="px-5 py-4 text-sm text-slate-600">
                             {shop.city}
+                          </td>
+
+                          <td className="px-5 py-4 text-sm text-slate-600">
+                            <p className="font-semibold text-slate-800">
+                              {Number(shop.viewsCount ?? 0).toLocaleString("fr-FR")} visite(s)
+                            </p>
+                            <p className="text-xs text-slate-400">
+                              {Number(shop.productViewsCount ?? 0).toLocaleString("fr-FR")} vue(s) articles
+                            </p>
                           </td>
 
                           <td className="px-5 py-4">
