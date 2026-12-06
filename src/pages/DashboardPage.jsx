@@ -3,6 +3,7 @@ import {
   CircleDollarSign,
   Flag,
   Activity,
+  Eye,
   Clock3,
   CheckCircle2,
   AlertTriangle,
@@ -67,6 +68,14 @@ function DashboardPage({ shops = [], reports = [], dashboardStats = {} }) {
     .sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt))
     .slice(0, 4)
 
+  const totalShopViews =
+    dashboardStats?.totalShopViews ??
+    shops.reduce((sum, shop) => sum + Number(shop.viewsCount ?? 0), 0)
+
+  const totalProductViews =
+    dashboardStats?.totalProductViews ??
+    shops.reduce((sum, shop) => sum + Number(shop.productViewsCount ?? 0), 0)
+
   const stats = [
     {
       label: 'Boutiques enregistrées',
@@ -81,6 +90,13 @@ function DashboardPage({ shops = [], reports = [], dashboardStats = {} }) {
       description: `${suspendedShops} boutiques suspendues`,
       icon: Activity,
       iconStyle: 'bg-emerald-50 text-emerald-700',
+    },
+    {
+      label: 'Consultations boutiques',
+      value: new Intl.NumberFormat('fr-FR').format(totalShopViews),
+      description: `${new Intl.NumberFormat('fr-FR').format(totalProductViews)} vues sur les articles`,
+      icon: Eye,
+      iconStyle: 'bg-indigo-50 text-indigo-700',
     },
     {
       label: 'Volume des transactions',

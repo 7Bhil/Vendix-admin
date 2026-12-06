@@ -19,10 +19,18 @@ describe("DashboardPage (Admin)", () => {
       },
     ];
 
-    render(<DashboardPage shops={mockShops} reports={mockReports} dashboardStats={{ transactionVolumeXof: 987654 }} />);
+    render(
+      <DashboardPage
+        shops={mockShops}
+        reports={mockReports}
+        dashboardStats={{ transactionVolumeXof: 987654, totalShopViews: 412, totalProductViews: 950 }}
+      />,
+    );
 
     expect(screen.getByText("Tableau de bord")).toBeDefined();
     expect(screen.getAllByText("Boutiques actives").length).toBeGreaterThan(0);
+    expect(screen.getByText("Consultations boutiques")).toBeDefined();
+    expect(screen.getByText("412")).toBeDefined();
     expect(screen.getByText("Signalements récents")).toBeDefined();
     expect(screen.getByText("Produit non conforme")).toBeDefined();
 
