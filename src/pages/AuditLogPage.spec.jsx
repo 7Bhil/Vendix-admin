@@ -46,24 +46,24 @@ describe('AuditLogPage (Journal d’audit)', () => {
   it('affiche le tableau chronologique des événements d’audit', async () => {
     render(<AuditLogPage />);
 
-    expect(await screen.findByText('Mode Élégance')).toBeInTheDocument();
-    expect(screen.getByText('Épicerie du Port')).toBeInTheDocument();
-    expect(screen.getByText('Bhilal C.')).toBeInTheDocument();
-    expect(screen.getByText('Suspension boutique')).toBeInTheDocument();
-    expect(screen.getByText('Signalement classé')).toBeInTheDocument();
+    expect((await screen.findAllByText('Mode Élégance')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Épicerie du Port').length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Bhilal C\./).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Suspension boutique').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Signalement classé').length).toBeGreaterThan(0);
   });
 
   it('filtre les événements par recherche textuelle et par type d’action', async () => {
     render(<AuditLogPage />);
 
-    await screen.findByText('Mode Élégance');
+    await screen.findAllByText('Mode Élégance');
 
     fireEvent.change(
       screen.getByLabelText(/Rechercher par boutique ou modérateur/i),
       { target: { value: 'Élégance' } },
     );
 
-    expect(screen.getByText('Mode Élégance')).toBeInTheDocument();
+    expect(screen.getAllByText('Mode Élégance').length).toBeGreaterThan(0);
     expect(screen.queryByText('Épicerie du Port')).not.toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText(/Filtrer par type d'action/i), {
@@ -84,7 +84,7 @@ describe('AuditLogPage (Journal d’audit)', () => {
     globalThis.URL.revokeObjectURL = revokeObjectURL;
 
     render(<AuditLogPage />);
-    await screen.findByText('Mode Élégance');
+    await screen.findAllByText('Mode Élégance');
 
     const exportBtn = screen.getByRole('button', { name: /Exporter CSV/i });
     fireEvent.click(exportBtn);

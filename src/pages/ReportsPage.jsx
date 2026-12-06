@@ -135,40 +135,40 @@ export default function ReportsPage({ setShops, reports = [], setReports }) {
   ).length;
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-4 sm:space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
           Gestion des signalements
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-xs sm:text-sm text-slate-500">
           Consultez et traitez les plaintes envoyées par les citoyens.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <p className="text-sm text-slate-500">En attente</p>
-          <p className="mt-2 text-2xl font-bold text-slate-900">
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+        <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-5">
+          <p className="text-[11px] sm:text-sm text-slate-500 truncate">En attente</p>
+          <p className="mt-1 sm:mt-2 text-lg sm:text-2xl font-bold text-slate-900">
             {pendingCount}
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <p className="text-sm text-slate-500">Classés sans suite</p>
-          <p className="mt-2 text-2xl font-bold text-slate-900">
+        <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-5">
+          <p className="text-[11px] sm:text-sm text-slate-500 truncate">Classés</p>
+          <p className="mt-1 sm:mt-2 text-lg sm:text-2xl font-bold text-slate-900">
             {dismissedCount}
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <p className="text-sm text-slate-500">Avertissements envoyés</p>
-          <p className="mt-2 text-2xl font-bold text-slate-900">
+        <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-5">
+          <p className="text-[11px] sm:text-sm text-slate-500 truncate">Avertis</p>
+          <p className="mt-1 sm:mt-2 text-lg sm:text-2xl font-bold text-slate-900">
             {warningCount}
           </p>
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+      <div className="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-5 space-y-3 sm:space-y-4">
         <div className="relative">
           <Search
             size={18}
@@ -183,7 +183,7 @@ export default function ReportsPage({ setShops, reports = [], setReports }) {
           />
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:pb-0">
           {[
             { value: "all", label: "Tous" },
             { value: "pending", label: "En attente" },

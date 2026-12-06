@@ -277,52 +277,95 @@ export default function AuditLogPage() {
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] text-left text-sm">
-                <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-                  <tr>
-                    <th scope="col" className="px-4 py-3 font-semibold">Date & Heure</th>
-                    <th scope="col" className="px-4 py-3 font-semibold">Administrateur</th>
-                    <th scope="col" className="px-4 py-3 font-semibold">Action</th>
-                    <th scope="col" className="px-4 py-3 font-semibold">Cible</th>
-                    <th scope="col" className="px-4 py-3 font-semibold">Motif & Justification</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {filteredLogs.map((log) => {
-                    const badge = ACTION_CONFIG[log.action] || {
-                      label: log.action,
-                      style: 'bg-slate-100 text-slate-700 border-slate-200',
-                    };
+            <>
+              {/* Cartes : smartphone */}
+              <div className="divide-y divide-slate-100 md:hidden">
+                {filteredLogs.map((log) => {
+                  const badge = ACTION_CONFIG[log.action] || {
+                    label: log.action,
+                    style: 'bg-slate-100 text-slate-700 border-slate-200',
+                  };
 
-                    return (
-                      <tr key={log.id} className="hover:bg-slate-50/70">
-                        <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-600">
+                  return (
+                    <article key={log.id} className="p-3.5 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badge.style}`}
+                        >
+                          {badge.label}
+                        </span>
+                        <span className="font-mono text-[11px] text-slate-400">
                           {formatBeninDateTime(log.timestamp)}
-                        </td>
-                        <td className="px-4 py-3 font-medium text-slate-800">
-                          {log.adminName}
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-3">
-                          <span
-                            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${badge.style}`}
-                          >
-                            {badge.label}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 font-medium text-slate-800">
-                          {log.targetName}
-                          <span className="ml-1.5 text-xs text-slate-400">
-                            ({log.targetType})
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 text-slate-600">{log.reason}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                        </span>
+                      </div>
+
+                      <div className="text-sm font-semibold text-slate-900">
+                        {log.targetName}{' '}
+                        <span className="text-xs font-normal text-slate-400">
+                          ({log.targetType})
+                        </span>
+                      </div>
+
+                      <p className="text-xs text-slate-600 leading-relaxed">
+                        {log.reason}
+                      </p>
+
+                      <p className="text-[11px] font-medium text-slate-400">
+                        Par {log.adminName}
+                      </p>
+                    </article>
+                  );
+                })}
+              </div>
+
+              {/* Tableau : ordinateur */}
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full min-w-[760px] text-left text-sm">
+                  <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                    <tr>
+                      <th scope="col" className="px-4 py-3 font-semibold">Date & Heure</th>
+                      <th scope="col" className="px-4 py-3 font-semibold">Administrateur</th>
+                      <th scope="col" className="px-4 py-3 font-semibold">Action</th>
+                      <th scope="col" className="px-4 py-3 font-semibold">Cible</th>
+                      <th scope="col" className="px-4 py-3 font-semibold">Motif & Justification</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {filteredLogs.map((log) => {
+                      const badge = ACTION_CONFIG[log.action] || {
+                        label: log.action,
+                        style: 'bg-slate-100 text-slate-700 border-slate-200',
+                      };
+
+                      return (
+                        <tr key={log.id} className="hover:bg-slate-50/70">
+                          <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-600">
+                            {formatBeninDateTime(log.timestamp)}
+                          </td>
+                          <td className="px-4 py-3 font-medium text-slate-800">
+                            {log.adminName}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3">
+                            <span
+                              className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${badge.style}`}
+                            >
+                              {badge.label}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 font-medium text-slate-800">
+                            {log.targetName}
+                            <span className="ml-1.5 text-xs text-slate-400">
+                              ({log.targetType})
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 text-slate-600">{log.reason}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
       )}
