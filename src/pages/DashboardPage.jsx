@@ -42,6 +42,11 @@ const reportStatus = {
     icon: AlertTriangle,
     style: 'border-blue-200 bg-blue-50 text-blue-700',
   },
+  suspended: {
+    label: 'Suspendu',
+    icon: XCircle,
+    style: 'border-rose-200 bg-rose-50 text-rose-700',
+  },
 }
 
 function DashboardPage({ shops = [], reports = [], dashboardStats = {} }) {

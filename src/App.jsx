@@ -1,8 +1,42 @@
-import { useCallback, useEffect, useState } from 'react'
+import { Component, useCallback, useEffect, useState } from 'react'
 import { BrowserRouter, useLocation } from 'react-router-dom'
 
 import AppRoutes from './routes/AppRoutes'
 import { adminService } from './api/adminService'
+
+class AdminErrorBoundary extends Component {
+  constructor(props) {
+    super(props)
+    this.state = { error: null }
+  }
+
+  static getDerivedStateFromError(error) {
+    return { error }
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-surface-canvas px-4 text-center">
+          <h1 className="text-lg font-bold text-ink">
+            Une erreur d&apos;affichage est survenue
+          </h1>
+          <p className="max-w-md text-xs text-red-600">
+            {this.state.error?.message || 'Erreur inattendue.'}
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="admin-btn-primary"
+          >
+            Recharger la page
+          </button>
+        </div>
+      )
+    }
+    return this.props.children
+  }
+}
 
 function AppContent() {
   const location = useLocation()
@@ -87,8 +121,10 @@ function AppContent() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <AppContent />
-    </BrowserRouter>
+    <AdminErrorBoundary>
+      <BrowserRouter>
+        <AppContent />
+      </BrowserRouter>
+    </AdminErrorBoundary>
   )
 }
