@@ -136,29 +136,31 @@ function DashboardPage({ shops = [], reports = [], dashboardStats = {} }) {
       {/* Cartes statistiques */}
       <section
         aria-label="Indicateurs de la plateforme"
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-5"
       >
-        {stats.map((stat) => {
+        {stats.map((stat, idx) => {
           const Icon = stat.icon
 
           return (
             <article
               key={stat.label}
-              className="admin-card p-5 hover:shadow-card-hover"
+              className={`admin-card p-3.5 sm:p-5 hover:shadow-card-hover ${
+                idx === stats.length - 1 ? 'col-span-2 xl:col-span-1' : ''
+              }`}
             >
-              <div className="flex items-start justify-between gap-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+              <div className="flex items-start justify-between gap-2 sm:gap-3">
+                <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-ink-muted">
                   {stat.label}
                 </p>
 
                 <div
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${stat.iconStyle}`}
+                  className={`flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg ${stat.iconStyle}`}
                 >
-                  <Icon size={18} strokeWidth={2} />
+                  <Icon size={17} strokeWidth={2} />
                 </div>
               </div>
 
-              <p className="mt-4 text-2xl font-bold tracking-tight text-ink tabular-nums">
+              <p className="mt-3 sm:mt-4 text-lg sm:text-2xl font-bold tracking-tight text-ink tabular-nums truncate">
                 {stat.value}
               </p>
 

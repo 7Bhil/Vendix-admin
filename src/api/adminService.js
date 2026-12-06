@@ -93,6 +93,7 @@ export const tokenStorage = {
 
 const adminApi = axios.create({
   baseURL: API_URL,
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',
@@ -192,14 +193,19 @@ export function normalizeDashboard(data = {}) {
 export const adminService = {
   async login(credentials, options = {}) {
     const useMock = options.useMock ?? USE_MOCK;
-    const phone = credentials.phone?.trim().replace(/[\s().-]/g, '');
+    const cleanedPhone = (credentials.phone || '').trim().replace(/[\s().-]/g, '');
+    const phone = /^01\d{8}$/.test(cleanedPhone)
+      ? `+229${cleanedPhone}`
+      : /^22901\d{8}$/.test(cleanedPhone)
+        ? `+${cleanedPhone}`
+        : cleanedPhone;
     const password = credentials.password;
 
     const phoneRegex = /^\+22901\d{8}$/;
 
     if (!phoneRegex.test(phone || '')) {
       throw new Error(
-        'Veuillez saisir un numéro béninois au format +22901XXXXXXXX.',
+        'Veuillez saisir un numéro béninois au format 01XXXXXXXX ou +22901XXXXXXXX.',
       );
     }
 

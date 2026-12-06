@@ -146,18 +146,23 @@ export default function AdminLayout() {
 
       {/* Zone principale */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-line bg-surface-card/90 px-5 backdrop-blur-md md:px-8">
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-ink">
-              {currentNav.label}
-            </p>
-            <p className="hidden truncate text-xs text-ink-muted sm:block">
-              {currentNav.subtitle}
-            </p>
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-surface-card/95 px-3.5 backdrop-blur-md md:h-16 md:px-8">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand text-white shadow-xs md:hidden">
+              <ShieldCheck size={17} strokeWidth={2.2} />
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold text-ink">
+                {currentNav.label}
+              </p>
+              <p className="hidden truncate text-xs text-ink-muted sm:block">
+                {currentNav.subtitle}
+              </p>
+            </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-subtle px-3 py-1 text-xs font-medium text-ink-secondary">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-subtle px-3 py-1 text-xs font-medium text-ink-secondary">
               <ShieldCheck size={14} className="text-brand" />
               Super-Admin
             </span>
@@ -166,7 +171,7 @@ export default function AdminLayout() {
               type="button"
               onClick={handleLogout}
               title="Se déconnecter"
-              className="inline-flex items-center justify-center rounded-lg border border-line bg-surface-card p-2 text-ink-secondary transition hover:bg-surface-subtle hover:text-ink md:hidden"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-surface-card text-ink-secondary transition hover:bg-rose-50 hover:text-rose-600 active:scale-95 md:hidden"
               aria-label="Déconnexion"
             >
               <LogOut size={16} />
@@ -174,29 +179,29 @@ export default function AdminLayout() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 p-5 pb-24 md:p-8">
+        <main className="mx-auto w-full max-w-7xl flex-1 p-3.5 pb-24 sm:p-5 md:p-8">
           <Outlet />
         </main>
       </div>
 
-      {/* Navigation fixe : mobile */}
+      {/* Navigation fixe : mobile (barre basse moderne) */}
       <nav
         aria-label="Navigation principale mobile"
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-surface-card/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-surface-card/95 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-lg shadow-[0_-4px_20px_-4px_rgba(15,23,42,0.08)] md:hidden"
       >
-        <ul className="mx-auto flex max-w-lg items-center justify-around">
+        <ul className="mx-auto grid max-w-lg grid-cols-4 gap-1">
           {navigationItems.map((item) => {
             const Icon = item.icon
 
             return (
-              <li key={item.path} className="flex-1">
+              <li key={item.path}>
                 <NavLink
                   to={item.path}
                   end={item.end}
                   className={({ isActive }) =>
-                    `flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 transition-colors ${
+                    `flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 transition-all active:scale-95 ${
                       isActive
-                        ? 'text-brand'
+                        ? 'bg-brand-soft text-brand'
                         : 'text-ink-muted hover:text-ink'
                     }`
                   }
@@ -204,12 +209,12 @@ export default function AdminLayout() {
                   {({ isActive }) => (
                     <>
                       <Icon
-                        size={20}
-                        strokeWidth={isActive ? 2.4 : 1.8}
+                        size={19}
+                        strokeWidth={isActive ? 2.3 : 1.8}
                       />
                       <span
-                        className={`text-[11px] ${
-                          isActive ? 'font-semibold' : 'font-medium'
+                        className={`truncate max-w-full text-[10px] leading-tight ${
+                          isActive ? 'font-bold' : 'font-medium'
                         }`}
                       >
                         {item.label}

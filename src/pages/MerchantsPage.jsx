@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Search, Store, MapPin, Phone, UserRound } from "lucide-react";
+import { Search, Store, MapPin, Phone, UserRound, Eye } from "lucide-react";
 import { adminService } from "../api/adminService";
 
 const statusConfig = {
@@ -362,6 +362,12 @@ export default function MerchantsPage({ shops, setShops }) {
                       <p className="flex items-center gap-2 text-xs text-slate-600">
                         <MapPin size={15} className="text-slate-400" />
                         {shop.city}
+                      </p>
+
+                      <p className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                        <Eye size={15} className="text-teal-600" />
+                        {Number(shop.viewsCount ?? 0).toLocaleString("fr-FR")} visite(s) •{" "}
+                        {Number(shop.productViewsCount ?? 0).toLocaleString("fr-FR")} vue(s) articles
                       </p>
                     </div>
                     {shop.status === "active" && (
