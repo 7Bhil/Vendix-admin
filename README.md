@@ -30,3 +30,10 @@ If you are developing a production application, we recommend enabling type-aware
 ```
 
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+
+## Nouveautés v0.1.1
+- Bottom bar mobile alignée sur le client (Floating Pill Nav) et page dédiée **Profil Admin** (`/profil`) avec historique des connexions.
+- Suppression de l'écran de chargement bloquant (cache `sessionStorage` stale-while-revalidate).
+- Refonte UI complète des pages **Signalements** (motifs structurés + motifs rapides) et **Journal d'audit**.
+- Graphe d'évolution du trafic par boutique (`7j / 14j / 30j`) sur le tableau de bord.
+- Messagerie commerçants (`/messages`) avec envoi d'**Annonce groupée** à tous les vendeurs.

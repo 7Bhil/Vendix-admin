@@ -9,6 +9,7 @@ import {
   AlertTriangle,
   XCircle,
 } from 'lucide-react'
+import TrafficChartCard from '../components/TrafficChartCard'
 
 const formatCurrency = (amount) =>
   new Intl.NumberFormat('fr-FR').format(amount) + ' FCFA'
@@ -290,6 +291,8 @@ function DashboardPage({ shops = [], reports = [], dashboardStats = {} }) {
           )}
         </article>
       </section>
+
+      <TrafficChartCard shops={shops} />
     </div>
   )
 }

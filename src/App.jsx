@@ -38,13 +38,36 @@ class AdminErrorBoundary extends Component {
   }
 }
 
+const ADMIN_CACHE_KEY = 'vendix_admin_cache_v1'
+
+function readAdminCache() {
+  try {
+    const raw = sessionStorage.getItem(ADMIN_CACHE_KEY)
+    if (!raw) return null
+    return JSON.parse(raw)
+  } catch {
+    return null
+  }
+}
+
+function writeAdminCache(payload) {
+  try {
+    sessionStorage.setItem(ADMIN_CACHE_KEY, JSON.stringify(payload))
+  } catch {
+    // Ignoré si le stockage est indisponible
+  }
+}
+
 function AppContent() {
   const location = useLocation()
   const isAuth = adminService.isAuthenticated()
+  const initialCache = isAuth ? readAdminCache() : null
 
-  const [shops, setShops] = useState([])
-  const [reports, setReports] = useState([])
-  const [dashboardStats, setDashboardStats] = useState({})
+  const [shops, setShops] = useState(() => initialCache?.shops ?? [])
+  const [reports, setReports] = useState(() => initialCache?.reports ?? [])
+  const [dashboardStats, setDashboardStats] = useState(
+    () => initialCache?.dashboardStats ?? {},
+  )
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [loaded, setLoaded] = useState(false)
@@ -64,6 +87,11 @@ function AppContent() {
       setReports(reportsData)
       setDashboardStats(statsData)
       setLoaded(true)
+      writeAdminCache({
+        shops: merchantsData,
+        reports: reportsData,
+        dashboardStats: statsData,
+      })
     } catch (err) {
       if (err?.response?.status === 401 || err?.response?.status === 403) {
         setLoaded(false)
@@ -83,17 +111,7 @@ function AppContent() {
     void loadAdminData()
   }, [isAuth, loaded, location.pathname, loadAdminData])
 
-  if (isAuth && loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-surface-canvas">
-        <p className="text-sm font-medium text-ink-secondary">
-          Chargement des données administrateur...
-        </p>
-      </div>
-    )
-  }
-
-  if (isAuth && error) {
+  if (isAuth && error && !loaded && shops.length === 0) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-surface-canvas px-4 text-center">
         <p className="text-sm font-medium text-red-600">{error}</p>
@@ -115,6 +133,7 @@ function AppContent() {
       reports={reports}
       setReports={setReports}
       dashboardStats={dashboardStats}
+      loading={loading}
     />
   )
 }

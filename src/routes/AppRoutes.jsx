@@ -7,6 +7,8 @@ import DashboardPage from "../pages/DashboardPage";
 import MerchantsPage from "../pages/MerchantsPage";
 import ReportsPage from "../pages/ReportsPage";
 import AuditLogPage from "../pages/AuditLogPage";
+import SupportMessagesPage from "../pages/SupportMessagesPage";
+import ProfilePage from "../pages/ProfilePage";
 
 export default function AppRoutes({
   shops,
@@ -46,6 +48,8 @@ export default function AppRoutes({
               />
             }
           />
+          <Route path="/messages" element={<SupportMessagesPage />} />
+          <Route path="/profil" element={<ProfilePage />} />
           <Route path="/audit-logs" element={<AuditLogPage />} />
         </Route>
       </Route>
