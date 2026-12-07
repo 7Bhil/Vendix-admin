@@ -1,32 +1,55 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Download, RefreshCw, ScrollText, Search } from 'lucide-react';
+import {
+  Download,
+  RefreshCw,
+  ScrollText,
+  Search,
+  ShieldAlert,
+  ShieldCheck,
+  Flag,
+  LogIn,
+  LogOut,
+  Clock,
+} from 'lucide-react';
 import { adminService } from '../api/adminService';
 
 const ACTION_CONFIG = {
   SUSPEND_MERCHANT: {
     label: 'Suspension boutique',
     style: 'bg-rose-50 text-rose-700 border-rose-200',
+    icon: ShieldAlert,
   },
   REACTIVATE_MERCHANT: {
     label: 'Réactivation boutique',
     style: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    icon: ShieldCheck,
   },
   REPORT_DISMISSED: {
     label: 'Signalement classé',
     style: 'bg-slate-100 text-slate-700 border-slate-200',
+    icon: Flag,
   },
   REPORT_WARNING: {
     label: 'Avertissement envoyé',
     style: 'bg-amber-50 text-amber-700 border-amber-200',
+    icon: Flag,
   },
   ADMIN_LOGIN: {
     label: 'Connexion admin',
     style: 'bg-blue-50 text-blue-700 border-blue-200',
+    icon: LogIn,
   },
   ADMIN_LOGOUT: {
     label: 'Déconnexion admin',
     style: 'bg-blue-50 text-blue-700 border-blue-200',
+    icon: LogOut,
   },
+};
+
+const TARGET_LABELS = {
+  SHOP: 'Boutique',
+  REPORT: 'Signalement',
+  ADMIN: 'Admin',
 };
 
 const DATE_RANGES = [
@@ -148,6 +171,16 @@ export default function AuditLogPage() {
     );
   }, [logs, searchTerm]);
 
+  const summary = useMemo(() => {
+    const suspensions = filteredLogs.filter(
+      (l) => l.action === 'SUSPEND_MERCHANT',
+    ).length;
+    const warnings = filteredLogs.filter(
+      (l) => l.action === 'REPORT_WARNING',
+    ).length;
+    return { total: filteredLogs.length, suspensions, warnings };
+  }, [filteredLogs]);
+
   const handleExportCsv = () => {
     const csvContent = buildAuditCsv(filteredLogs);
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -164,11 +197,13 @@ export default function AuditLogPage() {
   };
 
   return (
-    <section className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <section className="space-y-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Journal d'audit</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
+            Journal d&apos;audit
+          </h1>
+          <p className="mt-1 text-xs sm:text-sm text-ink-muted">
             Historique chronologique et traçabilité des actions Super-Admin.
           </p>
         </div>
@@ -177,19 +212,47 @@ export default function AuditLogPage() {
           type="button"
           onClick={handleExportCsv}
           disabled={loading || filteredLogs.length === 0}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <Download size={16} aria-hidden="true" />
+          <Download size={15} aria-hidden="true" />
           Exporter CSV
         </button>
       </div>
 
+      {/* Synthèse rapide */}
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+        <div className="rounded-2xl border border-line bg-surface-card p-3.5 sm:p-4 shadow-xs">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted truncate">
+            Événements
+          </p>
+          <p className="mt-1.5 text-xl sm:text-2xl font-bold text-ink">
+            {summary.total}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-line bg-surface-card p-3.5 sm:p-4 shadow-xs">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted truncate">
+            Suspensions
+          </p>
+          <p className="mt-1.5 text-xl sm:text-2xl font-bold text-rose-600">
+            {summary.suspensions}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-line bg-surface-card p-3.5 sm:p-4 shadow-xs">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted truncate">
+            Avertissements
+          </p>
+          <p className="mt-1.5 text-xl sm:text-2xl font-bold text-amber-600">
+            {summary.warnings}
+          </p>
+        </div>
+      </div>
+
       {/* Filtres */}
-      <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 rounded-2xl border border-line bg-surface-card p-3.5 sm:p-4 shadow-xs md:grid-cols-3">
         <div className="relative">
           <Search
             size={16}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted"
             aria-hidden="true"
           />
           <input
@@ -198,7 +261,7 @@ export default function AuditLogPage() {
             placeholder="Boutique, modérateur ou motif..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full rounded-lg border border-slate-200 py-2 pl-9 pr-3 text-sm text-slate-800 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+            className="w-full rounded-xl border border-line bg-surface-subtle/50 py-2.5 pl-9 pr-3 text-sm text-ink transition focus:border-brand focus:bg-surface-card focus:outline-none focus:ring-2 focus:ring-brand/15"
           />
         </div>
 
@@ -206,12 +269,12 @@ export default function AuditLogPage() {
           aria-label="Filtrer par type d'action"
           value={actionFilter}
           onChange={(e) => setActionFilter(e.target.value)}
-          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+          className="rounded-xl border border-line bg-surface-subtle/50 px-3 py-2.5 text-sm text-ink transition focus:border-brand focus:bg-surface-card focus:outline-none focus:ring-2 focus:ring-brand/15"
         >
           <option value="ALL">Toutes les actions</option>
           {Object.entries(ACTION_CONFIG).map(([key, cfg]) => (
             <option key={key} value={key}>
-              {cfg.label} ({key})
+              {cfg.label}
             </option>
           ))}
         </select>
@@ -220,7 +283,7 @@ export default function AuditLogPage() {
           aria-label="Filtrer par période"
           value={dateRange}
           onChange={(e) => setDateRange(e.target.value)}
-          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+          className="rounded-xl border border-line bg-surface-subtle/50 px-3 py-2.5 text-sm text-ink transition focus:border-brand focus:bg-surface-card focus:outline-none focus:ring-2 focus:ring-brand/15"
         >
           {DATE_RANGES.map((range) => (
             <option key={range.id} value={range.id}>
@@ -234,15 +297,15 @@ export default function AuditLogPage() {
       {error && (
         <div
           role="alert"
-          className="flex flex-col gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 sm:flex-row sm:items-center sm:justify-between"
         >
           <p className="text-sm font-medium text-rose-800">{error}</p>
           <button
             type="button"
             onClick={() => setReloadKey((prev) => prev + 1)}
-            className="inline-flex items-center gap-2 rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-sm font-semibold text-rose-800 hover:bg-rose-100"
+            className="inline-flex items-center gap-2 rounded-xl border border-rose-300 bg-white px-3.5 py-2 text-xs font-semibold text-rose-800 hover:bg-rose-100"
           >
-            <RefreshCw size={15} aria-hidden="true" />
+            <RefreshCw size={14} aria-hidden="true" />
             Réessayer
           </button>
         </div>
@@ -253,76 +316,145 @@ export default function AuditLogPage() {
         <div
           role="status"
           aria-label="Chargement du journal d'audit"
-          className="space-y-3 rounded-xl border border-slate-200 bg-white p-5"
+          className="space-y-3 rounded-2xl border border-line bg-surface-card p-5"
         >
-          <div className="h-6 w-48 animate-pulse rounded bg-slate-200" />
-          <div className="h-10 w-full animate-pulse rounded bg-slate-100" />
-          <div className="h-10 w-full animate-pulse rounded bg-slate-100" />
-          <div className="h-10 w-full animate-pulse rounded bg-slate-100" />
-          <span className="sr-only">Chargement du journal d'audit...</span>
+          <div className="h-5 w-44 animate-pulse rounded-lg bg-surface-subtle" />
+          <div className="h-12 w-full animate-pulse rounded-xl bg-surface-subtle" />
+          <div className="h-12 w-full animate-pulse rounded-xl bg-surface-subtle" />
+          <div className="h-12 w-full animate-pulse rounded-xl bg-surface-subtle" />
+          <span className="sr-only">Chargement du journal d&apos;audit...</span>
         </div>
       )}
 
       {/* État nominal / vide */}
       {!loading && !error && (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="overflow-hidden rounded-2xl border border-line bg-surface-card shadow-xs">
           {filteredLogs.length === 0 ? (
             <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-              <ScrollText size={32} className="text-slate-300" aria-hidden="true" />
-              <p className="mt-3 text-sm font-semibold text-slate-700">
-                Aucun événement d'audit trouvé
+              <ScrollText size={32} className="text-ink-muted/40" aria-hidden="true" />
+              <p className="mt-3 text-sm font-semibold text-ink">
+                Aucun événement d&apos;audit trouvé
               </p>
-              <p className="mt-1 text-xs text-slate-500">
-                Modifiez vos filtres ou exécutez une action d'administration.
+              <p className="mt-1 text-xs text-ink-muted">
+                Modifiez vos filtres ou exécutez une action d&apos;administration.
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] text-left text-sm">
-                <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-                  <tr>
-                    <th scope="col" className="px-4 py-3 font-semibold">Date & Heure</th>
-                    <th scope="col" className="px-4 py-3 font-semibold">Administrateur</th>
-                    <th scope="col" className="px-4 py-3 font-semibold">Action</th>
-                    <th scope="col" className="px-4 py-3 font-semibold">Cible</th>
-                    <th scope="col" className="px-4 py-3 font-semibold">Motif & Justification</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {filteredLogs.map((log) => {
-                    const badge = ACTION_CONFIG[log.action] || {
-                      label: log.action,
-                      style: 'bg-slate-100 text-slate-700 border-slate-200',
-                    };
+            <>
+              {/* Cartes : smartphone */}
+              <div className="divide-y divide-line md:hidden">
+                {filteredLogs.map((log) => {
+                  const badge = ACTION_CONFIG[log.action] || {
+                    label: log.action,
+                    style: 'bg-slate-100 text-slate-700 border-slate-200',
+                    icon: ScrollText,
+                  };
+                  const ActionIcon = badge.icon;
 
-                    return (
-                      <tr key={log.id} className="hover:bg-slate-50/70">
-                        <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-600">
+                  return (
+                    <article key={log.id} className="p-4 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badge.style}`}
+                        >
+                          <ActionIcon size={12} />
+                          {badge.label}
+                        </span>
+                        <span className="inline-flex items-center gap-1 font-mono text-[11px] text-ink-muted">
+                          <Clock size={11} />
                           {formatBeninDateTime(log.timestamp)}
-                        </td>
-                        <td className="px-4 py-3 font-medium text-slate-800">
-                          {log.adminName}
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-3">
-                          <span
-                            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${badge.style}`}
-                          >
-                            {badge.label}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 font-medium text-slate-800">
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-bold text-ink">
                           {log.targetName}
-                          <span className="ml-1.5 text-xs text-slate-400">
-                            ({log.targetType})
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 text-slate-600">{log.reason}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                        </span>
+                        <span className="rounded-md bg-surface-subtle px-1.5 py-0.5 text-[10px] font-semibold text-ink-muted">
+                          {TARGET_LABELS[log.targetType] || log.targetType}
+                        </span>
+                      </div>
+
+                      <p className="rounded-lg bg-surface-subtle/60 px-3 py-2 text-xs leading-relaxed text-ink-secondary">
+                        {log.reason}
+                      </p>
+
+                      <p className="text-[11px] font-medium text-ink-muted">
+                        Par <span className="font-semibold text-ink">{log.adminName}</span>
+                      </p>
+                    </article>
+                  );
+                })}
+              </div>
+
+              {/* Tableau : ordinateur */}
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full min-w-[780px] text-left text-sm">
+                  <thead className="border-b border-line bg-surface-subtle/70 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                    <tr>
+                      <th scope="col" className="px-4 py-3.5">Date &amp; Heure</th>
+                      <th scope="col" className="px-4 py-3.5">Administrateur</th>
+                      <th scope="col" className="px-4 py-3.5">Action</th>
+                      <th scope="col" className="px-4 py-3.5">Cible</th>
+                      <th scope="col" className="px-4 py-3.5">Motif &amp; Justification</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line">
+                    {filteredLogs.map((log) => {
+                      const badge = ACTION_CONFIG[log.action] || {
+                        label: log.action,
+                        style: 'bg-slate-100 text-slate-700 border-slate-200',
+                        icon: ScrollText,
+                      };
+                      const ActionIcon = badge.icon;
+                      const initials = (log.adminName || 'SA')
+                        .split(/\s+/)
+                        .map((p) => p[0])
+                        .join('')
+                        .slice(0, 2)
+                        .toUpperCase();
+
+                      return (
+                        <tr key={log.id} className="transition hover:bg-surface-subtle/40">
+                          <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs text-ink-muted">
+                            {formatBeninDateTime(log.timestamp)}
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <div className="flex items-center gap-2.5">
+                              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-[11px] font-bold text-brand">
+                                {initials}
+                              </span>
+                              <span className="font-semibold text-ink">
+                                {log.adminName}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3.5">
+                            <span
+                              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${badge.style}`}
+                            >
+                              <ActionIcon size={13} />
+                              {badge.label}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <span className="font-semibold text-ink">
+                              {log.targetName}
+                            </span>
+                            <span className="ml-2 rounded-md bg-surface-subtle px-1.5 py-0.5 text-[10px] font-semibold text-ink-muted">
+                              {TARGET_LABELS[log.targetType] || log.targetType}
+                            </span>
+                          </td>
+                          <td className="max-w-md px-4 py-3.5 text-xs leading-relaxed text-ink-secondary">
+                            {log.reason}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
       )}

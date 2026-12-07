@@ -3,6 +3,7 @@ import initialData from '../mocks/adminData.json';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 const TOKEN_KEY = 'vendix_admin_token';
+const PROFILE_KEY = 'vendix_admin_profile';
 
 const DEMO_PHONE = '+2290190000000';
 const DEMO_PASSWORD = 'Admin123456';
@@ -93,6 +94,7 @@ export const tokenStorage = {
 
 const adminApi = axios.create({
   baseURL: API_URL,
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',
@@ -192,14 +194,31 @@ export function normalizeDashboard(data = {}) {
 export const adminService = {
   async login(credentials, options = {}) {
     const useMock = options.useMock ?? USE_MOCK;
-    const phone = credentials.phone?.trim().replace(/[\s().-]/g, '');
+    const cleanedPhone = (credentials.phone || '').trim().replace(/[\s().-]/g, '');
+    const phone = /^\+22901\d{8}$/.test(cleanedPhone)
+      ? cleanedPhone
+      : /^22901\d{8}$/.test(cleanedPhone)
+        ? `+${cleanedPhone}`
+        : /^0022901\d{8}$/.test(cleanedPhone)
+          ? `+${cleanedPhone.slice(2)}`
+          : /^01\d{8}$/.test(cleanedPhone)
+            ? `+229${cleanedPhone}`
+            : /^\+229\d{8}$/.test(cleanedPhone)
+              ? `+22901${cleanedPhone.slice(4)}`
+              : /^229\d{8}$/.test(cleanedPhone)
+                ? `+22901${cleanedPhone.slice(3)}`
+                : /^00229\d{8}$/.test(cleanedPhone)
+                  ? `+22901${cleanedPhone.slice(5)}`
+                  : /^\d{8}$/.test(cleanedPhone)
+                    ? `+22901${cleanedPhone}`
+                    : cleanedPhone;
     const password = credentials.password;
 
     const phoneRegex = /^\+22901\d{8}$/;
 
     if (!phoneRegex.test(phone || '')) {
       throw new Error(
-        'Veuillez saisir un numéro béninois au format +22901XXXXXXXX.',
+        'Veuillez saisir un numéro béninois valide (8 chiffres, 01XXXXXXXX ou +22901XXXXXXXX).',
       );
     }
 
@@ -214,6 +233,15 @@ export const adminService = {
 
       const token = 'vendix-demo-admin-token';
       localStorage.setItem(TOKEN_KEY, token);
+      localStorage.setItem(
+        PROFILE_KEY,
+        JSON.stringify({
+          name: 'Super-Admin',
+          phone: DEMO_PHONE,
+          role: 'ADMIN',
+          lastLogin: new Date().toISOString(),
+        }),
+      );
 
       return {
         access_token: token,
@@ -243,7 +271,34 @@ export const adminService = {
     }
 
     localStorage.setItem(TOKEN_KEY, token);
+    const adminUser = data?.user ?? data?.admin ?? {};
+    localStorage.setItem(
+      PROFILE_KEY,
+      JSON.stringify({
+        name: adminUser.fullName || adminUser.name || 'Super-Admin',
+        phone: adminUser.phone || phone,
+        role: adminUser.role || 'ADMIN',
+        lastLogin: new Date().toISOString(),
+      }),
+    );
     return data;
+  },
+
+  getAdminProfile() {
+    try {
+      const raw = localStorage.getItem(PROFILE_KEY);
+      if (raw) {
+        return JSON.parse(raw);
+      }
+    } catch {
+      // Ignoré
+    }
+    return {
+      name: 'Super-Admin',
+      phone: 'Session authentifiée',
+      role: 'ADMIN',
+      lastLogin: null,
+    };
   },
 
   getToken() {
@@ -256,6 +311,7 @@ export const adminService = {
 
   logout() {
     localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(PROFILE_KEY);
   },
 
   async getDashboardStats() {
@@ -391,6 +447,65 @@ export const adminService = {
     if (filters.endDate) params.endDate = filters.endDate;
 
     const { data } = await adminApi.get('/admin/audit-logs', { params });
+    return data;
+  },
+
+  async getSupportThreads() {
+    if (USE_MOCK) {
+      return [];
+    }
+    const { data } = await adminApi.get('/admin/support/threads');
+    return Array.isArray(data) ? data : [];
+  },
+
+  async getSupportMessages(commerceId) {
+    if (USE_MOCK) {
+      return { commerce: { id: commerceId, name: 'Boutique' }, messages: [] };
+    }
+    const { data } = await adminApi.get(`/admin/support/threads/${commerceId}`);
+    return data;
+  },
+
+  async replySupportMessage(commerceId, content) {
+    if (USE_MOCK) {
+      return {
+        id: `msg-${Date.now()}`,
+        commerce_id: commerceId,
+        sender_role: 'ADMIN',
+        sender_name: 'Support Vendix',
+        content,
+        created_at: new Date().toISOString(),
+      };
+    }
+    const { data } = await adminApi.post(`/admin/support/threads/${commerceId}`, {
+      content,
+    });
+    return data;
+  },
+
+  async broadcastSupportMessage(content) {
+    if (USE_MOCK) {
+      return { sentCount: mockState.shops.length };
+    }
+    const { data } = await adminApi.post('/admin/support/broadcast', { content });
+    return data;
+  },
+
+  async getSupportUnreadCount() {
+    if (USE_MOCK) {
+      return { unreadMessages: 0 };
+    }
+    const { data } = await adminApi.get('/admin/support/unread-count');
+    return data;
+  },
+
+  async getTraffic(days = 30, commerceId = 'ALL') {
+    if (USE_MOCK) {
+      return { series: [], shops: mockState.shops };
+    }
+    const params = { days };
+    if (commerceId && commerceId !== 'ALL') params.commerceId = commerceId;
+    const { data } = await adminApi.get('/admin/traffic', { params });
     return data;
   },
 

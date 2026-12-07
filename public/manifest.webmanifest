@@ -1,0 +1,19 @@
+{
+  "name": "Vendix Admin — Supervision",
+  "short_name": "Vendix Admin",
+  "description": "Console d'administration de la plateforme Vendix.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
+  "orientation": "portrait-primary",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
