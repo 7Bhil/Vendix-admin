@@ -10,6 +10,8 @@ import {
   Clock,
   MessageSquare,
   Phone,
+  ChevronUp,
+  X,
 } from 'lucide-react'
 import { adminService } from '../api/adminService'
 
@@ -54,6 +56,7 @@ export default function AdminLayout() {
   const location = useLocation()
   const navigate = useNavigate()
   const [isProfileOpen, setIsProfileOpen] = useState(false)
+  const [isModerationOpen, setIsModerationOpen] = useState(false)
   const profileRef = useRef(null)
 
   const adminProfile = adminService.getAdminProfile()
@@ -91,6 +94,10 @@ export default function AdminLayout() {
       return 'Aujourd’hui'
     }
   })()
+
+  useEffect(() => {
+    setIsModerationOpen(false)
+  }, [location.pathname])
 
   useEffect(() => {
     const handleOutside = (e) => {
@@ -294,54 +301,180 @@ export default function AdminLayout() {
         </main>
       </div>
 
-      {/* Navigation flottante : mobile (Floating Pill Nav identique au client) */}
-      <div className="pointer-events-none fixed bottom-3 left-0 right-0 z-50 px-3 md:hidden">
-        <nav
-          aria-label="Navigation principale mobile"
-          className="pointer-events-auto mx-auto flex h-16 max-w-md items-center justify-around rounded-2xl border border-line bg-surface-card/95 px-2 shadow-xl shadow-slate-900/10 backdrop-blur-xl"
+      {/* Dropup mobile déployable ancré au-dessus de la barre */}
+      <div
+        aria-hidden={!isModerationOpen}
+        className={`fixed inset-0 z-40 transition-opacity duration-200 md:hidden ${
+          isModerationOpen
+            ? 'pointer-events-auto opacity-100'
+            : 'pointer-events-none opacity-0'
+        }`}
+        onClick={() => setIsModerationOpen(false)}
+      >
+        <div className="absolute inset-0 bg-slate-950/25 backdrop-blur-[2px]" />
+        <div
+          onClick={(e) => e.stopPropagation()}
+          style={{ transformOrigin: 'bottom center' }}
+          className={`fixed bottom-[5.25rem] left-4 right-4 mx-auto max-w-sm rounded-3xl border border-line bg-surface-card/95 p-2 shadow-2xl shadow-slate-900/15 backdrop-blur-xl transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+            isModerationOpen
+              ? 'translate-y-0 scale-100 opacity-100'
+              : 'translate-y-4 scale-95 opacity-0'
+          }`}
         >
-          {navigationItems.map((item) => {
-            const Icon = item.icon
-
-            return (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                end={item.end}
-                className={({ isActive }) =>
-                  `relative flex flex-col items-center justify-center transition-all duration-300 ${
-                    isActive ? '-translate-y-1.5 scale-105' : 'text-ink-muted hover:text-ink'
-                  } active:scale-95`
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    <div
-                      className={`flex items-center justify-center rounded-2xl transition-all duration-300 ${
+          <div className="mb-1 flex items-center justify-between px-3 pt-1">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">
+              Modération &amp; Support
+            </p>
+            <button
+              type="button"
+              onClick={() => setIsModerationOpen(false)}
+              aria-label="Fermer le menu modération"
+              className="rounded-full p-1 text-ink-muted hover:bg-surface-subtle hover:text-ink"
+            >
+              <X size={14} />
+            </button>
+          </div>
+          <div className="space-y-1">
+            {navigationItems
+              .filter((item) => ['/signalements', '/messages'].includes(item.path))
+              .map((item) => {
+                const Icon = item.icon
+                return (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    onClick={() => setIsModerationOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-xs font-bold transition ${
                         isActive
-                          ? 'h-11 w-11 bg-brand text-white shadow-lg shadow-slate-900/20 ring-4 ring-slate-100'
-                          : 'h-9 w-9 text-ink-muted'
-                      }`}
-                    >
-                      <Icon size={isActive ? 20 : 18} strokeWidth={isActive ? 2.3 : 1.8} />
-                    </div>
-                    <span
-                      className={`mt-0.5 text-[10px] tracking-tight ${
-                        isActive ? 'font-black text-brand' : 'font-medium text-ink-muted'
-                      }`}
-                    >
-                      {item.shortLabel || item.label}
-                    </span>
-                    {isActive && (
-                      <span className="absolute -bottom-1 h-1 w-3 rounded-full bg-brand" />
+                          ? 'bg-brand/10 text-brand'
+                          : 'text-ink hover:bg-surface-subtle'
+                      }`
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        <span
+                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
+                            isActive
+                              ? 'bg-brand text-white shadow-xs'
+                              : 'bg-surface-subtle text-ink-muted'
+                          }`}
+                        >
+                          <Icon size={16} />
+                        </span>
+                        <span className="truncate">{item.label}</span>
+                      </>
                     )}
-                  </>
-                )}
-              </NavLink>
-            )
-          })}
-        </nav>
+                  </NavLink>
+                )
+              })}
+          </div>
+        </div>
       </div>
+
+      {/* Navigation flottante en pilule : mobile avec Liquid Tab et icône surélevée */}
+      {(() => {
+        const mobileTabs = [
+          { id: 'dashboard', label: 'Accueil', path: '/', icon: LayoutDashboard, end: true },
+          { id: 'commercants', label: 'Boutiques', path: '/commercants', icon: Store },
+          { id: 'moderation', label: 'Modération', icon: Flag, isGroup: true },
+          { id: 'audit', label: 'Audit', path: '/audit-logs', icon: ScrollText },
+        ]
+        const activeIndex = isModerationOpen
+          ? 2
+          : location.pathname.startsWith('/commercants')
+            ? 1
+            : location.pathname.startsWith('/signalements') ||
+                location.pathname.startsWith('/messages')
+              ? 2
+              : location.pathname.startsWith('/audit-logs')
+                ? 3
+                : 0
+
+        return (
+          <div className="pointer-events-none fixed bottom-3 left-0 right-0 z-50 px-4 md:hidden">
+            <nav
+              aria-label="Navigation principale mobile"
+              className="pointer-events-auto relative mx-auto grid h-16 max-w-sm grid-cols-4 items-center rounded-full border border-line bg-surface-card/95 px-2 shadow-xl shadow-slate-900/10 backdrop-blur-xl"
+            >
+              {/* Liquid Tab Pill */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1.5 bottom-1.5 left-2 w-[calc((100%-1rem)/4)] rounded-full bg-brand/10 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
+                style={{ transform: `translateX(${activeIndex * 100}%)` }}
+              />
+
+              {mobileTabs.map((tab, idx) => {
+                const Icon = tab.icon
+                const isActive = activeIndex === idx
+
+                const tabBody = (
+                  <div
+                    className={`flex flex-col items-center justify-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                      isActive ? '-translate-y-2.5' : 'translate-y-0'
+                    }`}
+                  >
+                    <div
+                      className={`flex items-center justify-center rounded-full transition-all duration-300 ${
+                        isActive
+                          ? 'h-11 w-11 bg-brand text-white shadow-lg shadow-brand/30 ring-4 ring-white'
+                          : 'h-8 w-8 text-ink-muted'
+                      }`}
+                    >
+                      <Icon size={isActive ? 19 : 18} />
+                    </div>
+                    <div className="mt-0.5 flex items-center gap-0.5">
+                      <span
+                        className={`text-[10px] tracking-tight transition-colors ${
+                          isActive ? 'font-extrabold text-brand' : 'font-medium text-ink-muted'
+                        }`}
+                      >
+                        {tab.label}
+                      </span>
+                      {tab.isGroup && (
+                        <ChevronUp
+                          size={10}
+                          className={`transition-transform duration-300 ${
+                            isModerationOpen ? 'rotate-180' : 'rotate-0'
+                          } ${isActive ? 'text-brand' : 'text-ink-muted'}`}
+                        />
+                      )}
+                    </div>
+                  </div>
+                )
+
+                if (tab.isGroup) {
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setIsModerationOpen((prev) => !prev)}
+                      aria-expanded={isModerationOpen}
+                      aria-label="Ouvrir le menu Modération"
+                      className="relative z-10 flex h-full w-full items-center justify-center rounded-full active:scale-95 transition-transform"
+                    >
+                      {tabBody}
+                    </button>
+                  )
+                }
+
+                return (
+                  <NavLink
+                    key={tab.id}
+                    to={tab.path}
+                    end={tab.end}
+                    onClick={() => setIsModerationOpen(false)}
+                    className="relative z-10 flex h-full w-full items-center justify-center rounded-full active:scale-95 transition-transform"
+                  >
+                    {tabBody}
+                  </NavLink>
+                )
+              })}
+            </nav>
+          </div>
+        )
+      })()}
     </div>
   )
 }
