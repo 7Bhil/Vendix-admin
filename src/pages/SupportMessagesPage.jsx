@@ -74,19 +74,28 @@ export default function SupportMessagesPage() {
 
   useEffect(() => {
     void loadThreads(false);
-    const interval = window.setInterval(() => {
+    const handleRealtimeUpdate = () => {
       void loadThreads(true);
-    }, 10000);
-    return () => window.clearInterval(interval);
+    };
+    window.addEventListener('vendix:admin-support-update', handleRealtimeUpdate);
+    return () => {
+      window.removeEventListener('vendix:admin-support-update', handleRealtimeUpdate);
+    };
   }, [loadThreads]);
 
   useEffect(() => {
     if (!selectedId) return;
     void loadThreadMessages(selectedId, false);
-    const interval = window.setInterval(() => {
-      void loadThreadMessages(selectedId, true);
-    }, 8000);
-    return () => window.clearInterval(interval);
+    const handleRealtimeUpdate = (event) => {
+      const targetCommerceId = event?.detail?.commerceId;
+      if (!targetCommerceId || targetCommerceId === selectedId) {
+        void loadThreadMessages(selectedId, true);
+      }
+    };
+    window.addEventListener('vendix:admin-support-update', handleRealtimeUpdate);
+    return () => {
+      window.removeEventListener('vendix:admin-support-update', handleRealtimeUpdate);
+    };
   }, [selectedId, loadThreadMessages]);
 
   useEffect(() => {

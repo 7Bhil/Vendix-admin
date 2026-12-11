@@ -12,8 +12,15 @@ import {
   Phone,
   ChevronUp,
   X,
+  Bell,
 } from 'lucide-react'
 import { adminService } from '../api/adminService'
+import { connectAdminSseStream } from '../utils/sseClient'
+import {
+  enableAdminWebPushNotifications,
+  isAdminWebPushSupported,
+  isIosWithoutPwa,
+} from '../utils/pushNotifications'
 
 const navigationItems = [
   {
@@ -56,7 +63,13 @@ export default function AdminLayout() {
   const location = useLocation()
   const navigate = useNavigate()
   const [isProfileOpen, setIsProfileOpen] = useState(false)
+  const [isNotifOpen, setIsNotifOpen] = useState(false)
   const [isModerationOpen, setIsModerationOpen] = useState(false)
+  const [unreadMessages, setUnreadMessages] = useState(0)
+  const [pushStatus, setPushStatus] = useState(() =>
+    typeof Notification !== 'undefined' ? Notification.permission : 'unsupported',
+  )
+  const [pushBusy, setPushBusy] = useState(false)
   const profileRef = useRef(null)
 
   const adminProfile = adminService.getAdminProfile()
@@ -100,9 +113,49 @@ export default function AdminLayout() {
   }, [location.pathname])
 
   useEffect(() => {
+    let active = true
+    const loadUnread = () => {
+      adminService
+        .getSupportUnreadCount()
+        .then((res) => {
+          if (active) {
+            setUnreadMessages(Number(res?.unreadMessages) || 0)
+          }
+        })
+        .catch(() => {})
+    }
+
+    loadUnread()
+    const closeSse = connectAdminSseStream('/admin/support/stream', {
+      onEvent: (payload) => {
+        loadUnread()
+        window.dispatchEvent(
+          new CustomEvent('vendix:admin-support-update', { detail: payload }),
+        )
+      },
+    })
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        loadUnread()
+      }
+    }
+    document.addEventListener('visibilitychange', handleVisibility)
+    window.addEventListener('online', loadUnread)
+
+    return () => {
+      active = false
+      closeSse()
+      document.removeEventListener('visibilitychange', handleVisibility)
+      window.removeEventListener('online', loadUnread)
+    }
+  }, [location.pathname])
+
+  useEffect(() => {
     const handleOutside = (e) => {
       if (profileRef.current && !profileRef.current.contains(e.target)) {
         setIsProfileOpen(false)
+        setIsNotifOpen(false)
       }
     }
     document.addEventListener('mousedown', handleOutside)
@@ -115,6 +168,23 @@ export default function AdminLayout() {
         ? location.pathname === item.path
         : location.pathname.startsWith(item.path),
     ) || navigationItems[0]
+
+    const handleEnablePush = async () => {
+    if (pushBusy) return
+    setPushBusy(true)
+    try {
+      const res = await enableAdminWebPushNotifications()
+      if (res?.status === 'subscribed') {
+        setPushStatus('granted')
+      } else if (res?.status) {
+        setPushStatus(res.status)
+      }
+    } catch {
+      // Erreur silencieuse si l'utilisateur annule ou bloque
+    } finally {
+      setPushBusy(false)
+    }
+  }
 
   const handleLogout = () => {
     adminService.logout()
@@ -179,6 +249,11 @@ export default function AdminLayout() {
                           }
                         />
                         <span>{item.label}</span>
+                        {item.path === '/messages' && unreadMessages > 0 && (
+                          <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1.5 text-[10px] font-bold text-white">
+                            {unreadMessages}
+                          </span>
+                        )}
                       </>
                     )}
                   </NavLink>
@@ -232,7 +307,84 @@ export default function AdminLayout() {
           <div ref={profileRef} className="relative flex items-center gap-2 sm:gap-3">
             <button
               type="button"
-              onClick={() => setIsProfileOpen((prev) => !prev)}
+              onClick={() => {
+                setIsNotifOpen((prev) => !prev)
+                setIsProfileOpen(false)
+              }}
+              aria-label="Notifications administrateur"
+              aria-expanded={isNotifOpen}
+              className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-surface-card text-ink-secondary transition hover:bg-surface-subtle hover:text-brand active:scale-95"
+            >
+              <Bell size={17} />
+              {unreadMessages > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white shadow-xs">
+                  <span className="absolute inset-0 rounded-full bg-rose-400 animate-ping opacity-60" />
+                  <span className="relative">{unreadMessages}</span>
+                </span>
+              )}
+            </button>
+
+            {isNotifOpen && (
+              <div className="absolute right-0 top-12 z-50 w-72 rounded-2xl border border-line bg-surface-card p-3 shadow-xl">
+                <div className="flex items-center justify-between border-b border-line pb-2.5">
+                  <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">
+                    Notifications
+                  </p>
+                  {isAdminWebPushSupported() && (
+                    pushStatus === 'granted' ? (
+                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                        Hors-app actif
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => void handleEnablePush()}
+                        disabled={pushBusy}
+                        className="rounded-lg bg-brand/10 px-2 py-1 text-[11px] font-bold text-brand transition hover:bg-brand/20 disabled:opacity-50"
+                      >
+                        {pushBusy ? 'Activation...' : 'Activer hors-app'}
+                      </button>
+                    )
+                  )}
+                </div>
+
+                <div className="py-3">
+                  <p className="text-sm font-semibold text-ink">
+                    {unreadMessages > 0
+                      ? `${unreadMessages} message(s) non lu(s)`
+                      : 'Aucun message non lu'}
+                  </p>
+                  <p className="mt-0.5 text-xs text-ink-muted">
+                    {pushStatus === 'granted'
+                      ? 'Vous recevrez les alertes même lorsque l’application est fermée.'
+                      : pushStatus === 'denied'
+                        ? 'Notifications bloquées dans les réglages de votre navigateur.'
+                        : isIosWithoutPwa()
+                          ? 'Sur iOS, ajoutez Vendix à l’écran d’accueil pour activer les alertes hors-app.'
+                          : 'Activez les alertes hors-app pour être prévenu même app fermée.'}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsNotifOpen(false)
+                    navigate('/messages')
+                  }}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-3 py-2 text-xs font-bold text-white transition hover:bg-brand-hover"
+                >
+                  <MessageSquare size={14} />
+                  <span>Ouvrir les messages</span>
+                </button>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                setIsProfileOpen((prev) => !prev)
+                setIsNotifOpen(false)
+              }}
               aria-expanded={isProfileOpen}
               aria-label="Profil administrateur"
               className="inline-flex h-9 items-center gap-2 rounded-xl border border-line bg-surface-card px-2.5 text-xs font-bold text-ink transition hover:bg-surface-subtle active:scale-95"

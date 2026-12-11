@@ -499,6 +499,25 @@ export const adminService = {
     return data;
   },
 
+  async getVapidPublicKey() {
+    if (USE_MOCK) {
+      return { publicKey: '', enabled: false };
+    }
+    const { data } = await adminApi.get('/admin/notifications/vapid-public-key');
+    return data;
+  },
+
+  async subscribePush(subscription) {
+    if (USE_MOCK) {
+      return { subscribed: true };
+    }
+    const { data } = await adminApi.post(
+      '/admin/notifications/push-subscribe',
+      subscription,
+    );
+    return data;
+  },
+
   async getTraffic(days = 30, commerceId = 'ALL') {
     if (USE_MOCK) {
       return { series: [], shops: mockState.shops };
