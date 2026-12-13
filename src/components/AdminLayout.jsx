@@ -21,6 +21,7 @@ import {
   isAdminWebPushSupported,
   isIosWithoutPwa,
 } from '../utils/pushNotifications'
+import { applyAdminTheme, getSavedAdminThemeId } from '../utils/adminTheme'
 
 const navigationItems = [
   {
@@ -107,6 +108,10 @@ export default function AdminLayout() {
       return 'Aujourd’hui'
     }
   })()
+
+  useEffect(() => {
+    applyAdminTheme(getSavedAdminThemeId())
+  }, [])
 
   useEffect(() => {
     setIsModerationOpen(false)

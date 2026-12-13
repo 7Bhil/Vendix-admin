@@ -27,21 +27,24 @@ self.addEventListener('push', (event) => {
   }
 
   event.waitUntil(
-    Promise.all([
-      self.registration.showNotification(payload.title, {
-        body: payload.body,
-        icon: '/favicon.svg',
-        badge: '/favicon.svg',
-        data: { url: payload.url },
-      }),
-      self.clients
-        .matchAll({ type: 'window', includeUncontrolled: true })
-        .then((clientList) => {
-          for (const client of clientList) {
-            client.postMessage({ type: 'VENDIX_ADMIN_PUSH_RECEIVED', payload });
+    self.clients
+      .matchAll({ type: 'window', includeUncontrolled: true })
+      .then((clientList) => {
+        let hasVisibleWindow = false;
+        for (const client of clientList) {
+          if (client.visibilityState === 'visible') {
+            hasVisibleWindow = true;
           }
-        }),
-    ]),
+          client.postMessage({ type: 'VENDIX_ADMIN_PUSH_RECEIVED', payload });
+        }
+        if (hasVisibleWindow) return undefined;
+        return self.registration.showNotification(payload.title, {
+          body: payload.body,
+          icon: '/favicon.svg',
+          badge: '/favicon.svg',
+          data: { url: payload.url },
+        });
+      }),
   );
 });
 
