@@ -2,6 +2,11 @@ import { useEffect, useState } from 'react';
 import { ShieldCheck, Phone, Clock, LogOut, History } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { adminService } from '../api/adminService';
+import {
+  ADMIN_THEME_PRESETS,
+  applyAdminTheme,
+  getSavedAdminThemeId,
+} from '../utils/adminTheme';
 
 function formatDateTime(iso) {
   const d = new Date(iso);
@@ -20,6 +25,7 @@ export default function ProfilePage() {
   const profile = adminService.getAdminProfile();
   const [loginHistory, setLoginHistory] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [themeId, setThemeId] = useState(() => getSavedAdminThemeId());
 
   useEffect(() => {
     let active = true;
@@ -119,6 +125,34 @@ export default function ProfilePage() {
               Authentifié (JWT actif)
             </p>
           </div>
+        </div>
+      </div>
+
+      {/* Personnalisation de la couleur Admin */}
+      <div className="rounded-2xl border border-line bg-surface-card p-5 shadow-xs">
+        <h3 className="text-sm font-bold text-ink">Couleur de la console</h3>
+        <p className="mt-0.5 text-xs text-ink-muted">
+          Personnalisez la couleur principale de votre espace administrateur.
+        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-2.5">
+          {ADMIN_THEME_PRESETS.map((preset) => {
+            const active = themeId === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => setThemeId(applyAdminTheme(preset.id))}
+                className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                  active
+                    ? 'border-brand bg-brand/10 text-brand'
+                    : 'border-line bg-surface-card text-ink-secondary hover:bg-surface-subtle'
+                }`}
+              >
+                <span className={`h-3.5 w-3.5 rounded-full ${preset.swatchClass}`} />
+                <span>{preset.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
